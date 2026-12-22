@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "calibrations": [
+    {
+      "stream": "wrist", "channel": "fx", "sensor_serial": "FT-0042",
+      "bias": 12.0, "gain": 0.01, "unit": "N",
+      "created_at": "2023-11-01T00:00:00Z", "valid_until": "2024-05-01T00:00:00Z"
+    },
+    {
+      "stream": "wrist", "channel": "fz", "sensor_serial": "FT-0042",
+      "bias": -30.0, "gain": 0.02, "unit": "N",
+      "created_at": "2023-11-01T00:00:00Z", "valid_until": "2024-05-01T00:00:00Z"
+    }
+  ]
+}
