@@ -50,19 +50,32 @@ def _lane(trace: dict[str, Any], manifest: Manifest) -> str:
     capture = manifest["capture"]
     span = max(1, capture["t_end_ns"] - capture["t_start_ns"])
     zones = []
-    for r in manifest["quarantine"]:
-        if r["stream"] not in (None, trace["stream"]):
+    whole = []
+    for issue in manifest["issues"]:
+        if (
+            issue["severity"] != "error"
+            or issue["stream"] not in (None, trace["stream"])
+            or issue["channel"] not in (None, trace["channel"])
+        ):
             continue
-        x = (r["t_start_ns"] - capture["t_start_ns"]) / span * WIDTH
-        width = max(2.0, (r["t_end_ns"] - r["t_start_ns"]) / span * WIDTH)
-        why = escape(", ".join(r["reasons"]))
+        width = (issue["t_end_ns"] - issue["t_start_ns"]) / span * WIDTH
+        why = escape(issue["kind"])
+        if width > 0.98 * WIDTH:
+            whole.append(why)  # shading everything would hide the local faults
+            continue
+        x = (issue["t_start_ns"] - capture["t_start_ns"]) / span * WIDTH
         zones.append(
-            f'<rect class="zone" x="{x:.1f}" y="0" width="{width:.1f}" height="{LANE}">'
-            f"<title>{why}</title></rect>"
+            f'<rect class="zone" x="{x:.1f}" y="0" width="{max(3.0, width):.1f}" '
+            f'height="{LANE}"><title>{why}</title></rect>'
         )
+    note = (
+        f' <span class="error">Entire stream quarantined: {", ".join(whole)}</span>'
+        if whole
+        else ""
+    )
     label = escape(f"{trace['stream']} {trace['channel']}, raw {bottom:g} to {top:g}")
     return (
-        f'<p>{label}</p><svg viewBox="0 0 {WIDTH} {LANE}" role="img" aria-label="{label}">'
+        f'<p>{label}.{note}</p><svg viewBox="0 0 {WIDTH} {LANE}" role="img" aria-label="{label}">'
         f'<line class="axis" x1="0" x2="{WIDTH}" y1="{LANE - 1}" y2="{LANE - 1}"/>'
         f'<path class="trace" d="{"".join(bars)}"/>{"".join(zones)}</svg>'
     )
@@ -133,7 +146,7 @@ def render(manifest: Manifest, plot: dict[str, Any], max_issues: int = 200) -> s
 <p>{escape(capture["file"])}: {capture["records"]:,} records over {seconds:.1f} s,
 {capture["bad_records"]:,} unreadable.</p>
 <p class="soft">SHA-256 {capture["sha256"]}</p>
-<h2>Signals</h2><p class="soft">Shaded spans are quarantined.</p>{lanes}
+<h2>Signals</h2><p class="soft">Shaded spans contain a fault.</p>{lanes}
 <h2>Streams</h2>{streams}
 <h2>Issues</h2>{listed}
 </body></html>
