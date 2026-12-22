@@ -1,0 +1,53 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: cmake -S . -B build && cmake --build build -j 4 && ctest --test-dir build --output-on-failure
+      - run: pip install '.[dev]'
+      - run: pytest
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y clang-tidy-18
+      - run: cmake -S . -B build -DCMAKE_CXX_COMPILER=clang++-18
+      - run: clang-tidy-18 -p build src/*.cpp
+      - run: pip install '.[dev]'
+      - run: mypy
+      - run: ruff check . && ruff format --check .
+
+  fuzz:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -S . -B build -DCMAKE_CXX_COMPILER=clang++-18 -DFRAMECHECK_FUZZ=ON -DFRAMECHECK_SANITIZE=ON
+      - run: cmake --build build -j 4
+      - run: ./build/framecheck-tests
+      - run: ./build/fuzz-reader -max_total_time=60 -max_len=2048
+      - run: ./build/fuzz-config -max_total_time=60 -max_len=2048
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: crashes
+          path: crash-*
