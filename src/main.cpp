@@ -307,7 +307,7 @@ int verify(const Options& options) {
   const auto analysis = framecheck::analyze(*reader, in.config, in.calibrations);
 
   const auto slash = options.capture.find_last_of('/');
-  ordered_json manifest = {
+  const ordered_json manifest = {
       {"schema_version", 1},
       {"tool", {{"name", "framecheck"}, {"version", FRAMECHECK_VERSION}}},
       {"verdict", analysis.verdict()},

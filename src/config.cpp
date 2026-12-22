@@ -34,10 +34,10 @@ void check_keys(const json& node, const std::string& where, const std::set<std::
   }
 }
 
-const json& need(const json& node, const std::string& where, const char* key) {
+const json& need(const json& node, std::string_view where, const char* key) {
   const auto it = node.find(key);
   if (it == node.end()) {
-    bad(where, std::string("missing key '") + key + "'");
+    bad(std::string(where), std::string("missing key '") + key + "'");
   }
   return *it;
 }
