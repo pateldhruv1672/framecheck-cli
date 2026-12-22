@@ -293,7 +293,8 @@ class StreamAnalyzer {
     const auto missing = static_cast<std::uint64_t>(advance - 1);
     stats_.dropped += missing;
     add("sequence_gap", "", seq_at_, at, missing,
-        fmt("%.0f frames missing", static_cast<double>(missing)));
+        fmt(missing == 1 ? "%.0f frame missing" : "%.0f frames missing",
+            static_cast<double>(missing)));
     accept(seq, at);
     return true;
   }

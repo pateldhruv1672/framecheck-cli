@@ -7,6 +7,11 @@ a dataset, and writes a machine-readable quarantine manifest plus an HTML report
 A C++20 engine does the parsing and checking. A typed Python package adds calibration, dataset
 manifests, reports and synthetic captures.
 
+![FrameCheck report for a quarantined capture: two force signals with faulty spans shaded, above tables of stream statistics and issues](docs/images/report.png)
+
+*The HTML report for a synthetic capture with known faults, made by the commands in
+[Quick start](#quick-start).*
+
 ## What it detects
 
 | Problem | How |
