@@ -1,0 +1,36 @@
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "framecheck-cli"
+version = "0.1.0"
+description = "Verify high-rate sensor captures before they reach training or control tuning"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.21"]
+
+[project.optional-dependencies]
+dev = ["hypothesis>=6.100", "mypy>=1.13", "pytest>=8", "ruff>=0.8", "types-jsonschema"]
+
+[project.scripts]
+framecheck = "framecheck.cli:main"
+
+[tool.scikit-build]
+minimum-version = "0.10"
+cmake.version = ">=3.24"
+wheel.packages = ["python/framecheck"]
+build-dir = "build-wheel/{wheel_tag}"
+
+[tool.mypy]
+strict = true
+files = ["python", "tests/python"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]

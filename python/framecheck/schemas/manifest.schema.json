@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FrameCheck quarantine manifest",
+  "type": "object",
+  "required": ["schema_version", "tool", "verdict", "capture", "config_sha256", "calibration_sha256", "streams", "issues", "quarantine"],
+  "additionalProperties": false,
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0},
+    "name": {"type": ["string", "null"], "description": "null means the whole capture"}
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "tool": {
+      "type": "object", "required": ["name", "version"],
+      "properties": {"name": {"const": "framecheck"}, "version": {"type": "string"}}
+    },
+    "verdict": {"enum": ["pass", "warn", "quarantine"]},
+    "capture": {
+      "type": "object",
+      "required": ["file", "sha256", "bytes", "format", "records", "bad_records", "unmatched_frames", "t_start_ns", "t_end_ns"],
+      "properties": {
+        "file": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "bytes": {"$ref": "#/$defs/count"},
+        "format": {"enum": ["candump", "serial"]},
+        "records": {"$ref": "#/$defs/count"},
+        "bad_records": {"$ref": "#/$defs/count"},
+        "unmatched_frames": {"$ref": "#/$defs/count"},
+        "t_start_ns": {"type": "integer"},
+        "t_end_ns": {"type": "integer"}
+      }
+    },
+    "config_sha256": {"$ref": "#/$defs/hash"},
+    "calibration_sha256": {"oneOf": [{"$ref": "#/$defs/hash"}, {"type": "null"}]},
+    "streams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "frames", "dropped", "duplicates", "reordered", "observed_rate_hz", "clock_skew_ppm", "clock_skew_stderr_ppm", "channels"]
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "severity", "stream", "channel", "first_record", "last_record", "t_start_ns", "t_end_ns", "count", "detail"],
+        "properties": {
+          "kind": {"enum": ["parse_error", "stream_missing", "short_frame", "sequence_gap", "sequence_duplicate", "sequence_reorder", "sequence_reset", "timing_gap", "host_time_regression", "clock_jump", "clock_skew", "rate_mismatch", "clipping", "uncalibrated", "calibration_invalid"]},
+          "severity": {"enum": ["warning", "error"]},
+          "stream": {"$ref": "#/$defs/name"},
+          "channel": {"$ref": "#/$defs/name"},
+          "first_record": {"$ref": "#/$defs/count"},
+          "last_record": {"$ref": "#/$defs/count"},
+          "count": {"$ref": "#/$defs/count"}
+        }
+      }
+    },
+    "quarantine": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stream", "first_record", "last_record", "t_start_ns", "t_end_ns", "reasons"],
+        "properties": {
+          "stream": {"$ref": "#/$defs/name"},
+          "first_record": {"type": "integer", "minimum": 1},
+          "last_record": {"type": "integer", "minimum": 1},
+          "reasons": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}
